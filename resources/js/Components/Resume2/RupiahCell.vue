@@ -1,5 +1,5 @@
 <template>
-  <div class="flex justify-between gap-2 whitespace-nowrap">
+  <div class="r2-rupiah flex justify-between gap-2 whitespace-nowrap">
     <span>Rp.</span>
     <span>{{ value === null || value === undefined ? '-' : formatAngka(value, 0) }}</span>
   </div>

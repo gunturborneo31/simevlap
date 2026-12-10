@@ -40,6 +40,16 @@
         <td :colspan="columnCount">Tidak ada data yang ditemukan.</td>
       </tr>
     </tbody>
+    <tfoot v-if="data.groups.length" class="font-semibold">
+      <tr>
+        <td :colspan="columnCount - 1" class="text-right">Jumlah Konsisten</td>
+        <td class="text-green-700">{{ totals.konsisten }}</td>
+      </tr>
+      <tr>
+        <td :colspan="columnCount - 1" class="text-right">Jumlah Inkonsisten</td>
+        <td class="text-red-600">{{ totals.inkonsisten }}</td>
+      </tr>
+    </tfoot>
   </table>
 </template>
 
@@ -57,6 +67,20 @@ const props = defineProps({
 
 const docs = ['rkpd', 'apbd'];
 const columnCount = computed(() => (props.withTarget ? 8 : 6));
+
+// Jumlah baris berstatus "Sama" (konsisten) dan selainnya (inkonsisten).
+const totals = computed(() => {
+  const result = { konsisten: 0, inkonsisten: 0 };
+  props.data.groups.forEach((group) =>
+    group.items.forEach((item) =>
+      item.lines.forEach((line) => {
+        if (line.status === 'Sama') result.konsisten++;
+        else result.inkonsisten++;
+      }),
+    ),
+  );
+  return result;
+});
 
 const lineCount = (group) => group.items.reduce((sum, item) => sum + item.lines.length, 0);
 

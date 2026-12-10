@@ -1,7 +1,7 @@
 <template>
   <AppLayout title="Resume" :breadcrumbs="breadcrumbs">
     <div class="mb-10 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      <Link v-for="item in items" :key="item.href" :href="item.href" class="r2-btn-menu">
+      <Link v-for="item in items" :key="item.href" :href="item.href" class="r2-btn-menu" :class="{ 'h-auto min-h-[100px]': item.note }" :title="item.description">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor" class="h-12 w-12" aria-hidden="true">
           <path
             stroke-linecap="round"
@@ -10,6 +10,7 @@
           />
         </svg>
         <span class="capitalize">{{ item.label }}</span>
+        <span v-if="item.note" class="text-sm leading-tight opacity-80">({{ item.note }})</span>
       </Link>
     </div>
   </AppLayout>

@@ -50,13 +50,23 @@
         </tr>
       </template>
     </tbody>
+    <tfoot v-if="data.groups.length" class="font-semibold">
+      <tr v-for="row in footerRows" :key="row.key">
+        <td colspan="5" class="text-right">{{ row.label }}</td>
+        <template v-for="key in selisihKeys" :key="key">
+          <td></td>
+          <td :class="row.class">{{ totals[key][row.key] }}</td>
+        </template>
+      </tr>
+    </tfoot>
   </table>
 </template>
 
 <script setup>
+import { computed } from 'vue';
 import RupiahCell from './RupiahCell.vue';
 
-defineProps({
+const props = defineProps({
   data: { type: Object, required: true },
   entityLabel: { type: String, default: '' },
   tahun: { type: Number, default: null },
@@ -65,4 +75,24 @@ defineProps({
 const selisihKeys = ['rkpd_apbd', 'rpjmd_rkpd', 'renstra_rkpd'];
 const rowClass = { program: 'font-semibold', kegiatan: '', sub_kegiatan: 'text-gray-700' };
 const indentClass = { program: '', kegiatan: 'pl-4', sub_kegiatan: 'pl-8' };
+
+const footerRows = [
+  { key: 'konsisten', label: 'Jumlah Konsisten', class: 'text-green-700' },
+  { key: 'inkonsisten', label: 'Jumlah Inkonsisten', class: 'text-red-600' },
+];
+
+// Jumlah baris "Sama" (selisih 0) dan "Tidak Sama" per pembanding; baris tanpa pembanding (null) tidak dihitung.
+const totals = computed(() => {
+  const result = Object.fromEntries(selisihKeys.map((key) => [key, { konsisten: 0, inkonsisten: 0 }]));
+  props.data.groups.forEach((group) =>
+    group.lines.forEach((line) =>
+      selisihKeys.forEach((key) => {
+        const value = line.selisih?.[key];
+        if (value === null || value === undefined) return;
+        result[key][value === 0 ? 'konsisten' : 'inkonsisten']++;
+      }),
+    ),
+  );
+  return result;
+});
 </script>

@@ -84,6 +84,38 @@ class Resume2Controller extends Controller
         ],
     ];
 
+    /**
+     * Keterangan singkat isi tiap tabel, ditampilkan dalam kurung di bawah tombol "Tabel N" pada menu bagian.
+     */
+    private const MENU_NOTES = [
+        'konsistensi-rpjmd-rkpd' => [
+            1 => 'Jumlah Program Sama/Tidak Sama',
+            2 => 'Jumlah Indikator Program Sama/Tidak Sama',
+            3 => 'Indikator & Target Program',
+            4 => 'Pagu Anggaran Program',
+        ],
+        'konsistensi-keg-rkpd-apbd' => [
+            1 => 'Jumlah Program',
+            2 => 'Jumlah Kegiatan',
+            3 => 'Jumlah Sub Kegiatan',
+            4 => 'Indikator Program',
+            5 => 'Indikator Kegiatan',
+            6 => 'Indikator Sub Kegiatan',
+            7 => 'Indikator & Target Program',
+            8 => 'Indikator & Target Kegiatan',
+            9 => 'Indikator & Target Sub Kegiatan',
+            10 => 'Pagu Program, Kegiatan & Sub Kegiatan',
+        ],
+        'hasil-pelaksanaan-rkpd' => [
+            1 => 'Capaian Tujuan & Sasaran RPJMD',
+            2 => 'Capaian 10 Program Aksi Kepala Daerah',
+            3 => 'Capaian Program Prioritas RPJMD',
+            4 => 'Realisasi Kinerja & Keuangan per Bidang',
+            5 => 'Evaluasi RKPD per Sasaran',
+            6 => 'Evaluasi Renja Perangkat Daerah',
+        ],
+    ];
+
     /** @var array<string, array> opsi filter yang sudah dimuat dalam request ini */
     private array $optionsCache = [];
 
@@ -120,7 +152,12 @@ class Resume2Controller extends Controller
 
         $items = [];
         foreach (array_keys($config['tables']) as $tabel) {
-            $items[] = ['label' => "Tabel {$tabel}", 'href' => route('resume2.table', [$section, "tabel-{$tabel}"])];
+            $items[] = [
+                'label' => "Tabel {$tabel}",
+                'note' => self::MENU_NOTES[$section][$tabel] ?? null,
+                'description' => $config['tables'][$tabel],
+                'href' => route('resume2.table', [$section, "tabel-{$tabel}"]),
+            ];
         }
 
         return Inertia::render('Resume2/Index', [
