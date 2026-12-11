@@ -38,7 +38,7 @@ class Resume2Controller extends Controller
         'konsistensi-keg-rkpd-apbd' => [
             'title' => 'Konsistensi Keg RKPD - APBD',
             'filters' => ['*' => ['filter', 'tahun']],
-            'excel' => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+            'excel' => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
             'tables' => [
                 1 => 'Jumlah program RKPD/Renja dan APBD',
                 2 => 'Jumlah kegiatan RKPD/Renja dan APBD',
@@ -50,6 +50,7 @@ class Resume2Controller extends Controller
                 8 => 'Indikator dan target kegiatan RKPD/Renja dan APBD',
                 9 => 'Indikator dan target sub kegiatan RKPD/Renja dan APBD',
                 10 => 'Pagu anggaran program, kegiatan, dan sub kegiatan RKPD/Renja dan APBD',
+                11 => 'Gabungan indikator program, kegiatan, dan sub kegiatan RKPD/Renja dan APBD (akumulasi tabel 4, 5, dan 6)',
             ],
         ],
         'hasil-pelaksanaan-rkpd' => [
@@ -105,6 +106,7 @@ class Resume2Controller extends Controller
             8 => 'Indikator & Target Kegiatan',
             9 => 'Indikator & Target Sub Kegiatan',
             10 => 'Pagu Program, Kegiatan & Sub Kegiatan',
+            11 => 'Gabungan Indikator Tabel 4, 5 & 6',
         ],
         'hasil-pelaksanaan-rkpd' => [
             1 => 'Capaian Tujuan & Sasaran RPJMD',
@@ -215,6 +217,7 @@ class Resume2Controller extends Controller
             'konsistensi-keg-rkpd-apbd' => match (true) {
                 $nomor <= 3 => $this->konsistensiRkpdApbd->jumlah($this->levelOf($nomor), $basis, $tahun),
                 $nomor <= 9 => $this->konsistensiRkpdApbd->indikator($this->levelOf($nomor), $basis, $tahun, withTarget: $nomor >= 7),
+                $nomor === 11 => $this->konsistensiRkpdApbd->indikatorGabungan($basis, $tahun),
                 default => $this->konsistensiRkpdApbd->pagu($basis, $tahun),
             },
             'hasil-pelaksanaan-rkpd' => match ($nomor) {

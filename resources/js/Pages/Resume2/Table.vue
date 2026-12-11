@@ -41,6 +41,7 @@ import RpjmdRkpdIndikatorTable from '@/Components/Resume2/RpjmdRkpdIndikatorTabl
 import RpjmdRkpdPaguTable from '@/Components/Resume2/RpjmdRkpdPaguTable.vue';
 import RkpdApbdIndikatorTable from '@/Components/Resume2/RkpdApbdIndikatorTable.vue';
 import RkpdApbdPaguTable from '@/Components/Resume2/RkpdApbdPaguTable.vue';
+import RkpdApbdIndikatorGabunganTable from '@/Components/Resume2/RkpdApbdIndikatorGabunganTable.vue';
 import HasilTujuanSasaranTable from '@/Components/Resume2/HasilTujuanSasaranTable.vue';
 import HasilProgramAksiTable from '@/Components/Resume2/HasilProgramAksiTable.vue';
 import HasilProgramPrioritasTable from '@/Components/Resume2/HasilProgramPrioritasTable.vue';
@@ -117,6 +118,7 @@ const tableView = computed(() => {
           props: { ...common, unit: levelLabels[(t - 4) % 3], withTarget: t >= 7 },
         };
       }
+      if (t === 11) return { component: RkpdApbdIndikatorGabunganTable, props: common };
       return { component: RkpdApbdPaguTable, props: common };
     }
     case 'hasil-pelaksanaan-rkpd': {
@@ -151,6 +153,27 @@ const rekapRows = computed(() => {
       ),
     );
     return [row];
+  }
+
+  // Tabel 11: akumulasi tabel 4 (program), 5 (kegiatan), dan 6 (sub kegiatan), lalu totalnya.
+  if (t === 11) {
+    const rows = levelLabels.map((label) => ({ label: `Indikator ${label}`, konsisten: 0, inkonsisten: 0 }));
+    const index = { program: 0, kegiatan: 1, sub_kegiatan: 2 };
+    (props.data.groups ?? []).forEach((group) =>
+      group.items.forEach((item) =>
+        item.lines.forEach((line) => {
+          const row = rows[index[item.level]];
+          if (line.status === 'Sama') row.konsisten++;
+          else row.inkonsisten++;
+        }),
+      ),
+    );
+    rows.push({
+      label: 'Total (Akumulasi Tabel 4, 5, dan 6)',
+      konsisten: rows.reduce((sum, r) => sum + r.konsisten, 0),
+      inkonsisten: rows.reduce((sum, r) => sum + r.inkonsisten, 0),
+    });
+    return rows;
   }
 
   // Tabel 10: per pembanding, dirinci per level; baris tanpa pembanding (selisih null) tidak dihitung.
@@ -212,6 +235,9 @@ function tableForExcel(table) {
       `font-weight:${isHead || Number(css.fontWeight) >= 600 ? 'bold' : 'normal'}`,
       isHead ? 'background:#3c8f4f;color:#ffffff' : `color:${css.color}`,
     ];
+    // Warna latar baris (mis. program di tabel 11) ikut ke Excel; putih/transparan diabaikan.
+    const bg = css.backgroundColor;
+    if (!isHead && bg && !['transparent', 'rgba(0, 0, 0, 0)', 'rgb(255, 255, 255)'].includes(bg)) styles.push(`background:${bg}`);
     const indent = parseFloat(css.paddingLeft);
     if (!isHead && indent > 10) styles.push(`padding-left:${indent}px`);
 

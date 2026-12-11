@@ -98,6 +98,58 @@ class KonsistensiRkpdApbdData
     }
 
     /**
+     * Tabel 11: gabungan tabel 4-6. Indikator program → kegiatan → sub kegiatan RKPD dan APBD dalam satu pohon
+     * per entitas. Pasangan item dan status per baris indikator sama persis dengan tabel 4, 5, dan 6, sehingga
+     * jumlah konsisten/inkonsisten tabel ini = akumulasi ketiga tabel tersebut.
+     */
+    public function indikatorGabungan(string $basis, ?int $tahun): array
+    {
+        $levels = ['program', 'kegiatan', 'sub_kegiatan'];
+        $lists = [];
+        foreach ($levels as $level) {
+            [$entities, $lists[$level]] = $this->loadItems($level, $basis, $tahun);
+        }
+        $indikatorByKomponen = $this->indikatorByKomponen(array_merge(...array_values(array_map('array_values', $lists))));
+
+        $groups = [];
+        foreach ($entities as [$groupKey, $label]) {
+            $nodes = [];
+            foreach ($levels as $level) {
+                foreach ($this->pair($lists[$level][$groupKey]['rkpd'] ?? [], $lists[$level][$groupKey]['apbd'] ?? []) as [$rkpd, $apbd]) {
+                    $rkpdIndikator = $this->indikatorOf($rkpd, $indikatorByKomponen);
+                    $apbdIndikator = $this->indikatorOf($apbd, $indikatorByKomponen);
+
+                    $lines = [];
+                    foreach (array_keys($rkpdIndikator + $apbdIndikator) ?: [null] as $key) {
+                        $line = [
+                            'rkpd' => $key === null ? null : ($rkpdIndikator[$key] ?? null),
+                            'apbd' => $key === null ? null : ($apbdIndikator[$key] ?? null),
+                        ];
+                        $line['status'] = $this->status($line['rkpd'], $line['apbd'], false);
+                        $lines[] = $line;
+                    }
+
+                    $main = $apbd ?? $rkpd;
+                    $nodes[$level][] = [
+                        'uid' => $level . '#' . count($nodes[$level] ?? []),
+                        'level' => $level,
+                        'kode' => $main['kode_raw'],
+                        'nama' => $main['nama'],
+                        'lines' => $lines,
+                    ];
+                }
+            }
+
+            $items = $this->flattenTree($nodes);
+            if ($items) {
+                $groups[] = ['no' => count($groups) + 1, 'entitas' => $label, 'items' => $items];
+            }
+        }
+
+        return ['groups' => $groups];
+    }
+
+    /**
      * Tabel 10: pagu program → kegiatan → sub kegiatan pada RKPD dan APBD, beserta konsistensinya terhadap
      * RPJMD (tingkat program) dan Renstra (tingkat program & kegiatan).
      *
